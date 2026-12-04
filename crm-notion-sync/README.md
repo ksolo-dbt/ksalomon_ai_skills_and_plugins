@@ -36,11 +36,15 @@ Customer Hub template should include them.
 
 ## Install
 
-1. Get the packaged `crm-notion-sync.plugin` file (built from this folder),
-   or accept the plugin if a colleague has shared it with you.
-2. Upload or enable it in claude.ai.
-3. Connect the **Salesforce** and **Notion** connectors in claude.ai. The
-   plugin doesn't bundle its own connectors.
+Works in Claude, ChatGPT, Codex, Gemini CLI and Antigravity.
+
+1. Connect the **Salesforce** and **Notion** connectors (also called apps or
+   MCP servers) in your AI tool. The plugin doesn't bundle its own
+   connectors.
+2. Install the skill using the steps for your tool in the
+   [repo README](../README.md#installing). Upload tools (ChatGPT, claude.ai)
+   take `dist/crm-notion-sync.zip` or `dist/crm-notion-sync.plugin`, built
+   with `scripts/package.sh`.
 
 ## First-run setup
 
@@ -50,7 +54,7 @@ plugin, so the plugin stays the same for every SA and you never need to edit
 it.
 
 Each time you say a trigger phrase, unless your settings link is saved in
-your Claude preferences (see below), the skill asks whether you've already
+your AI tool's saved instructions (see below), the skill asks whether you've already
 created that page. It never searches Notion for it, because search can
 miss the page and send you back into setup. If you have a page, paste its link
 and the skill loads it. If you don't, it walks you through setup:
@@ -70,10 +74,20 @@ create the page yourself: copy
 `skills/crm-notion-sync/references/settings-template.md`, and paste it into
 a JSON code block on a page titled **CRM sync settings**.
 
-To skip the question on future runs, add this to your Claude preferences
-(Settings > Profile / About me): "My crm-notion-sync settings page is <URL>.
-Fetch it directly; don't search." The skill shows this tip after setup or
-after you paste a link, and never edits your preferences itself.
+To skip the question on future runs, add this to your AI tool's saved
+instructions: "My crm-notion-sync settings page is <URL>. Fetch it directly;
+don't search." Where that lives:
+
+| Tool | Where to save it |
+|---|---|
+| Claude | Settings > Profile (preferences) |
+| ChatGPT | Settings > Personalization > Custom instructions |
+| Gemini app | Saved info |
+| Codex, Antigravity | `AGENTS.md` (in `~/.codex/` for Codex, or the workspace) |
+| Gemini CLI | `~/.gemini/GEMINI.md` |
+
+The skill shows this tip after setup or after you paste a link, and never
+edits your saved instructions itself.
 
 If settings can't be loaded or are incomplete, no job runs.
 
@@ -112,7 +126,8 @@ updates that page after you approve the change. The skill logic itself
 
 ```
 crm-notion-sync/
-├── .claude-plugin/plugin.json
+├── .claude-plugin/plugin.json      Claude manifest
+├── .codex-plugin/plugin.json       Codex manifest
 ├── README.md
 └── skills/crm-notion-sync/
     ├── SKILL.md
@@ -126,4 +141,4 @@ crm-notion-sync/
 ```
 
 Everything the skill reads at runtime is inside `skills/crm-notion-sync/`,
-because that's the only part claude.ai chat loads.
+because that's the only part upload tools (ChatGPT, claude.ai) load.
