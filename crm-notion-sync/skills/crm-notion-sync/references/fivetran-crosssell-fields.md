@@ -37,13 +37,15 @@ This is a condensed version.
   pipeline breakage or stale dashboards mentioned on calls, warehouse
   migration underway, engineers maintaining connectors they'd rather not own.
 
-## Pass 1: Claude-assisted first draft ("Set up my Fivetran fields")
+## Pass 1: AI-assisted first draft ("Set up my Fivetran fields")
 
 Optional, one-time, on request only. Writes to Notion only (these two
 properties), never to Salesforce.
 
 **Data source:** Ryan Waters' dashboard, ["West cross-sell: Fivetran × dbt"](https://claude.ai/artifact/PSXGDRX5AkdwvdkthRmpHo?sk=PgjWLIXizgxEvzUUDsB2gg).
-Open it and read its data. It is a West-territory-only snapshot dated
+Open it and read its data. It's a claude.ai artifact: if you're not running
+in Claude or can't open it, say so and ask the user to export it (for
+example to a CSV) or share another copy. Don't guess the data. It is a West-territory-only snapshot dated
 2026-10-12, with one row per dbt account matched to a Fivetran Salesforce
 account (about 276 rows). SAs outside West, or working well after the
 snapshot date, will need a fresh pull; say so instead of using stale data.

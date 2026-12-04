@@ -114,9 +114,10 @@ will fail until they're added (optional properties excepted).
 3. Fetch the new page and parse it back, exactly as a normal run would, to
    confirm it loads. Give the user the page link.
 4. **Save-the-link tip (final step).** Display: "Tip: add this to your
-   Claude preferences (Settings > Profile / About me) so I find it
-   automatically next time: 'My crm-notion-sync settings page is <URL>.
-   Fetch it directly; don't search.'" with the new page's URL filled in.
+   AI tool's saved instructions so I find it automatically next time: 'My
+   crm-notion-sync settings page is <URL>. Fetch it directly; don't
+   search.'" with the new page's URL filled in, naming the place for the
+   tool you're running in (see the save-the-link tip in `SKILL.md`).
    Never write to preferences yourself.
 
 ## 4. First run

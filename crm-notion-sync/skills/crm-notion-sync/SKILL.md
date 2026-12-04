@@ -7,7 +7,11 @@ description: "Keep a dbt Labs Solutions Architect's Salesforce opportunities and
 
 This skill runs these related jobs that keep a Solutions Architect's Salesforce
 opportunities and their personal Notion customer-tracking database in sync.
-It requires live Salesforce and Notion access (MCP connectors).
+It requires live Salesforce and Notion access (MCP connectors, called
+"connectors" or "apps" depending on your AI tool). It works in any tool that
+reads Agent Skills (`SKILL.md`): Claude, ChatGPT, Codex, Gemini CLI and
+Antigravity. Where this file names a tool such as `describe_object`, use your
+Salesforce connector's equivalent (its describe or object-metadata call).
 
 ## Load settings first — every run
 
@@ -15,7 +19,7 @@ Per-SA settings live on a Notion page in the SA's own workspace, never in
 this skill's files. **Before doing anything else**:
 
 1. **Known pointer.** If a CRM sync settings page URL or ID is already in
-   your context (user preferences / About me, memory, or the slash-command
+   your context (saved instructions or preferences, memory, or the command
    arguments), fetch that page directly and validate it. No search and no
    question. If the fetch fails (deleted, no access), say so and go to
    step 2.
@@ -45,10 +49,12 @@ this skill's files. **Before doing anything else**:
    link]" so the user can catch a wrong page.
 6. **Save-the-link tip.** After a completed first-time setup, and after any
    run where the user pasted a link in step 2, end the summary with a short
-   note: "Tip: add this to your Claude preferences (Settings > Profile /
-   About me) so I find it automatically next time: 'My crm-notion-sync
-   settings page is <URL>. Fetch it directly; don't search.'" Fill in the
-   page's URL. Show it once per run. Never write to preferences yourself.
+   note: "Tip: add this to your AI tool's saved instructions so I find it
+   automatically next time: 'My crm-notion-sync settings page is <URL>.
+   Fetch it directly; don't search.'" Fill in the page's URL, and name the
+   place for the tool you're running in (Claude: Settings > Profile;
+   ChatGPT: Settings > Personalization > Custom instructions; Gemini: Saved
+   info; Codex, Gemini CLI or Antigravity: `AGENTS.md` or `GEMINI.md`). Show it once per run. Never write to preferences yourself.
    Don't show the tip when the link already came from preferences.
 
 **If settings can't be loaded, no job runs.** Job 2 and Maintenance Check

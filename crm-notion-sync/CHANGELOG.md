@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.5.0
+
+- Works across AI tools, not just Claude: Claude, ChatGPT, Codex, Gemini CLI
+  and Antigravity. The skill itself is unchanged in behavior.
+- Added a Codex plugin manifest (`.codex-plugin/plugin.json`) alongside the
+  Claude one.
+- Replaced Claude-only wording. The save-the-link tip now names the right
+  place for each tool's saved instructions, `describe_object` is described as
+  "or your connector's equivalent", and the Fivetran fields starter says what
+  to do when a claude.ai artifact link can't be opened.
+- README: install steps for every tool now live in the repo README.
+
 ## 0.4.0
 
 - New stage alignment check (Job 1, Full Sync, or "Check stage alignment").
