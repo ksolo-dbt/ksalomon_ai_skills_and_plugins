@@ -27,12 +27,21 @@ You need three things in place before the plugin is useful:
    notes from Google Drive or any other note-taking app.
 3. **Salesforce and Notion access.** Both connectors, as described below.
 
-**Optional: Fivetran cross-sell properties.** If you're doing the SA West
-Fivetran cross-sell motion, your hub can also have `Fivetran Customer`
-(checkbox) and `Fivetran Fit Tier` (select). They're Notion-only, maintained
-by you, and never touched by the sync jobs. See
-`skills/crm-notion-sync/references/fivetran-crosssell-fields.md`. The
-Customer Hub template should include them.
+**Optional: Fivetran cross-sell check.** The "Run Fivetran check" job finds
+which of your accounts are already Fivetran customers and proposes a
+Fivetran cross-sell fit for the rest. It needs:
+
+- The **AgentContext** connector, signed in with your `@fivetran.com` Google
+  account. In Claude, it's under Settings > Connectors. In other tools, add
+  it as a remote MCP server; ask in `#prj_fivetran_ai` for the address. If
+  it isn't connected, the skill tells you how to set it up and skips only
+  this check.
+- Four optional hub properties: `Fivetran Customer` (checkbox),
+  `Fivetran Owner` (text), `Fivetran ARR` (number) and `Fivetran Fit Tier`
+  (select: Strong, Maybe, Not a fit).
+
+They're Notion-only and the regular sync jobs never write them. See
+`skills/crm-notion-sync/references/fivetran-crosssell-fields.md`.
 
 ## Install
 
@@ -103,8 +112,8 @@ account matching looks right before anything writes to Salesforce.
 | "Run maintenance" / "Check my system" | POV document link check + Salesforce/Notion picklist drift check |
 | "Review my fields" | Guided, one-by-one field review (no automated diffing) |
 | "Check stage alignment" | Read-only alert when Salesforce shows Scope, Technical Validation or later but your Notion Technical Sales Process is behind |
-| "Set up my Fivetran fields" | Optional starter for the Fivetran cross-sell properties (Notion-only) |
-| "Full sync" / "Run everything" | Job 1 (including stage alignment), maintenance check and Job 2 in sequence, one combined summary |
+| "Run Fivetran check" / "Check Fivetran cross-sell" / "Set up my Fivetran fields" | Fivetran customer status, owner, ARR and cross-sell fit from AgentContext (Notion-only writes) |
+| "Full sync" / "Run everything" | Job 1 (including stage alignment), maintenance check and Job 2 in sequence, one combined summary, plus a read-only Fivetran line |
 | "Run my sync" / "Check my opps" | Job 1 + maintenance check |
 
 ## The one rule that never bends

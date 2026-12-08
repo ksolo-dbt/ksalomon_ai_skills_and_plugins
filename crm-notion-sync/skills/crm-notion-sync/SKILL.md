@@ -1,6 +1,6 @@
 ---
 name: crm-notion-sync
-description: "Keep a dbt Labs Solutions Architect's Salesforce opportunities and personal Notion customer hub in sync. Use this whenever the user says \"run job 1\", \"run job 2\", \"run my sync\", \"check my opps\", \"full sync\", \"run everything\", \"run maintenance\", \"check my system\", \"review my fields\", \"check stage alignment\", or \"set up my Fivetran fields\" — or more generally whenever they want to reconcile their Salesforce pipeline with their Notion account notes, push Notion \"Technical Sales Process\" fields into Salesforce, or audit POV document links and picklist drift between the two systems. Per-SA settings live on a Notion page titled \"CRM sync settings\"; load them before running any job, using a saved link or by asking the user for it (never by searching Notion), and run first-time setup from references/setup-guide.md only if the user confirms they have no page.\n"
+description: "Keep a dbt Labs Solutions Architect's Salesforce opportunities and personal Notion customer hub in sync. Use this whenever the user says \"run job 1\", \"run job 2\", \"run my sync\", \"check my opps\", \"full sync\", \"run everything\", \"run maintenance\", \"check my system\", \"review my fields\", \"check stage alignment\", \"run Fivetran check\", \"check Fivetran cross-sell\", or \"set up my Fivetran fields\" — or more generally whenever they want to reconcile their Salesforce pipeline with their Notion account notes, push Notion \"Technical Sales Process\" fields into Salesforce, or audit POV document links and picklist drift between the two systems, or find which accounts are already Fivetran customers (with Fivetran owner and ARR) and score Fivetran cross-sell fit through the AgentContext connector. Per-SA settings live on a Notion page titled \"CRM sync settings\"; load them before running any job, using a saved link or by asking the user for it (never by searching Notion), and run first-time setup from references/setup-guide.md only if the user confirms they have no page.\n"
 ---
 
 # CRM ↔ Notion Sync (SA Operations)
@@ -12,6 +12,8 @@ It requires live Salesforce and Notion access (MCP connectors, called
 reads Agent Skills (`SKILL.md`): Claude, ChatGPT, Codex, Gemini CLI and
 Antigravity. Where this file names a tool such as `describe_object`, use your
 Salesforce connector's equivalent (its describe or object-metadata call).
+The optional Fivetran cross-sell check also needs the AgentContext
+connector; without it, only that check is skipped.
 
 ## Load settings first — every run
 
@@ -89,8 +91,8 @@ authorization to skip it again.
 | "Run Job 1" | SF → Notion sync + Coverage Area Tracking |
 | "Run Job 2" | Notion → SF sync (Technical Sales Process fields) |
 | "Check stage alignment" | Stage alignment check only (read-only) |
-| "Set up my Fivetran fields" | Optional Fivetran fields starter (Notion-only) |
-| "Full sync" / "Run everything" | Job 1 (incl. stage alignment) + Maintenance Check + Job 2, in sequence |
+| "Run Fivetran check" / "Check Fivetran cross-sell" / "Set up my Fivetran fields" | Fivetran cross-sell check via AgentContext (Notion-only writes) |
+| "Full sync" / "Run everything" | Job 1 (incl. stage alignment) + Maintenance Check + Job 2, in sequence, plus a read-only Fivetran line |
 | "Run maintenance" / "Check my system" | Maintenance Check (POV link check + picklist drift check) |
 | "Review my fields" | Field Review (guided, one-off) |
 | "Run my sync" / "Check my opps" | Defaults to Job 1 + Maintenance Check |
@@ -110,10 +112,11 @@ authorization to skip it again.
   check — don't guess field API names.
 - **Stage alignment mapping**: `references/stage-alignment.md`. Read it
   before the stage alignment check.
-- **Optional Fivetran cross-sell fields**: `Fivetran Customer` and
-  `Fivetran Fit Tier` are Notion-only, maintained by the SA by hand, and
-  never touched by Job 1, Job 2, Maintenance Check or Full Sync. Details in
-  `references/fivetran-crosssell-fields.md`.
+- **Optional Fivetran cross-sell fields**: `Fivetran Customer`,
+  `Fivetran Owner`, `Fivetran ARR` and `Fivetran Fit Tier` are Notion-only.
+  Only the Fivetran cross-sell check writes them; Job 1, Job 2, Maintenance
+  Check and Full Sync never do. AgentContext is the source of truth for the
+  first three. Details in `references/fivetran-crosssell-fields.md`.
 
 ## Job 1 — SF → Notion sync (read-only from Notion's perspective except numeric/date fields)
 
@@ -178,8 +181,8 @@ authorization to skip it again.
    - **Customer Journey** — only computed during Full Sync, not standalone
      Job 1. See the ordered rule list in `references/field-mappings.md`.
    - **Never touched by Job 1**: Platform (always manual), SA Account Health
-     (always manual), Technical Sales Process fields (Job 2's territory), Fivetran Customer and Fivetran Fit Tier (optional,
-     SA-maintained, Notion-only).
+     (always manual), Technical Sales Process fields (Job 2's territory),
+     and the Fivetran fields (the Fivetran cross-sell check's territory).
 5. Present a grouped summary (✅ in sync / ⚠️ needs update / 🚫 no Notion
    page) before writing anything. Wait for confirmation.
 6. **Stage alignment** (unless `stage_alignment.enabled` is false in
@@ -217,14 +220,21 @@ validation isn't there yet.
    action: "Raise with {Owner.Name}, or update Notion if Salesforce is
    right." Also nudge the SA to update Notion if it is the stale side.
 
-## Fivetran fields starter (optional)
+## Fivetran cross-sell check (optional)
 
-Only on "Set up my Fivetran fields". Follow
-`references/fivetran-crosssell-fields.md`. It writes only `Fivetran Customer`
-and `Fivetran Fit Tier` in Notion, never Salesforce, and is not part of any
-job. Standing rules apply: show current → proposed with a reason, wait for
-confirmation before any write, never overwrite an existing value without
-being told to.
+Runs on "Run Fivetran check", "Check Fivetran cross-sell" or "Set up my
+Fivetran fields". Follow `references/fivetran-crosssell-fields.md`.
+
+- Needs the AgentContext connector. If it isn't connected, stop this check
+  and give the SA the setup steps in that file. Never guess customer status.
+- Matches each `My Account` = YES page to Fivetran's Salesforce by domain,
+  across the whole parent/child account family, then proposes
+  `Fivetran Customer`, `Fivetran Owner`, `Fivetran ARR` and a
+  `Fivetran Fit Tier` with evidence.
+- Writes only those four Notion properties, never Salesforce. Show current
+  → proposed with a reason and wait for confirmation before any write. The
+  first three follow AgentContext; `Fivetran Fit Tier` is only filled when
+  empty unless the SA says to re-score.
 
 ## Job 2 — Notion → SF sync (Technical Sales Process fields)
 
@@ -284,6 +294,12 @@ alignment check, which is read-only) → Maintenance
 Check → Job 2, in that order. Present one consolidated summary grouped by
 account, covering every field across all three jobs, before asking for a
 single confirmation.
+
+Add the read-only Fivetran line described at the end of
+`references/fivetran-crosssell-fields.md`: accounts where AgentContext
+disagrees with the Notion Fivetran fields, or one line saying the check was
+skipped because AgentContext isn't connected. Full Sync never writes the
+Fivetran fields.
 
 ## Matching logic for account names
 
