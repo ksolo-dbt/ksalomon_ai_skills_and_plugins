@@ -95,10 +95,12 @@ select field's options need to match your live Salesforce picklist — run
 Maintenance Check once you're connected to backfill any gaps (it auto-adds
 missing options, never auto-removes).
 
-**Optional (Fivetran cross-sell)**: Fivetran Customer (checkbox) and Fivetran
-Fit Tier (select: Strong, Maybe, Not a fit). Only needed if you're doing the
-Fivetran cross-sell motion; see `references/fivetran-crosssell-fields.md`. A
-missing optional property blocks nothing; mention it and move on.
+**Optional (Fivetran cross-sell)**: Fivetran Customer (checkbox), Fivetran
+Owner (text), Fivetran ARR (number, dollars) and Fivetran Fit Tier (select:
+Strong, Maybe, Not a fit). Only needed for the Fivetran cross-sell check,
+which also needs the AgentContext connector; see
+`references/fivetran-crosssell-fields.md`. A missing optional property
+blocks nothing; mention it and move on.
 
 Missing properties don't block saving settings, but tell the user which jobs
 will fail until they're added (optional properties excepted).

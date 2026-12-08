@@ -1,5 +1,33 @@
 # Changelog
 
+## 0.6.0
+
+- The Fivetran cross-sell check is now its own job ("Run Fivetran check",
+  "Check Fivetran cross-sell" or "Set up my Fivetran fields") and uses the
+  AgentContext connector as the source of truth.
+- Removed the 2026-10-12 West cross-sell dashboard snapshot as a data source.
+  The Hex dashboard stays as a manual backup.
+- Matches accounts to Fivetran's Salesforce by website domain and checks
+  every account under the match, so a paying subsidiary (for example a
+  Disney child account) counts.
+- New optional Notion properties `Fivetran Owner` (text) and `Fivetran ARR`
+  (number: usage ARR, `model_usage_arr_c`, falling back to bookings ARR,
+  summed across the family's paying accounts). Bookings ARR alone is 0 for
+  self-service customers and some contract customers.
+- Matching accepts subdomains (`lplfinancial.lpl.com` matches `lpl.com`)
+  and uses the parent account's website for dbt team accounts that have
+  none. Parent companies are shown as hints and never counted, so
+  Activision doesn't inherit Microsoft's customer status.
+- Gong evidence is found by call title, and each excerpt is checked to be
+  about the account before it's cited.
+- `Fivetran Fit Tier` can now be proposed as Strong or Maybe, with evidence
+  from dbt Labs and Fivetran Gong calls and Fivetran opportunities and
+  trials. The SA still confirms every write.
+- If AgentContext isn't connected, the skill gives setup steps for each AI
+  tool and skips only the Fivetran check.
+- Full Sync adds one read-only line when AgentContext disagrees with the
+  Notion Fivetran fields.
+
 ## 0.5.0
 
 - Works across AI tools, not just Claude: Claude, ChatGPT, Codex, Gemini CLI
